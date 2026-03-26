@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartVision — Multi-Modal Intelligent Vision System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ── THEME ──────────────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --bg:      #060a0f;
+  --bg2:     #0b1018;
+  --bg3:     #101820;
+  --bg4:     #161f2a;
+  --rim:     #1a2535;
+  --rim2:    #1f2e40;
+  --dim:     #2d4055;
+  --fog:     #456070;
+  --sub:     #6a8598;
+  --silver:  #9ab5c8;
+  --cloud:   #c0d8e8;
+  --white:   #e8f4fc;
+  --teal:    #00e5c8;
+  --teal2:   #00ffdf;
+  --blue:    #1e90ff;
+  --rose:    #ff3355;
+  --amber:   #ffaa00;
+  --green:   #00dd88;
+  --purple:  #9966ff;
+  --orange:  #ff6622;
+  --shadow:  0 20px 60px rgba(0,0,0,.7);
+  --card:    rgba(11,16,24,.9);
+}
+[data-theme="light"] {
+  --bg:      #eef4ff;
+  --bg2:     #e4edf8;
+  --bg3:     #ffffff;
+  --bg4:     #f5f9ff;
+  --rim:     #ccdaee;
+  --rim2:    #b8ccdf;
+  --dim:     #8eaac4;
+  --fog:     #607d94;
+  --sub:     #3d5f7a;
+  --silver:  #2a4560;
+  --cloud:   #1a3050;
+  --white:   #0d1f30;
+  --teal:    #00a88f;
+  --teal2:   #007d6c;
+  --blue:    #1565c0;
+  --rose:    #d32f4f;
+  --amber:   #e65100;
+  --green:   #00875a;
+  --purple:  #6a1b9a;
+  --orange:  #e64a19;
+  --shadow:  0 8px 32px rgba(0,60,120,.12);
+  --card:    rgba(255,255,255,.92);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Sora',sans-serif;
+  background:var(--bg);color:var(--silver);
+  min-height:100vh;overflow-x:hidden;
+  transition:background .3s,color .3s;
+}
+[data-theme="dark"] body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 90% 0%,  rgba(0,229,200,.06),transparent),
+    radial-gradient(ellipse 50% 40% at 0%  90%,  rgba(30,144,255,.05),transparent),
+    radial-gradient(ellipse 40% 30% at 50% 50%,  rgba(153,102,255,.03),transparent);
+}
+
+/* ── NAV ──────────────────────────────────────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:900;
+  height:62px;padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  background:rgba(6,10,15,.85);backdrop-filter:blur(22px) saturate(180%);
+  border-bottom:1px solid var(--rim);transition:background .3s;
+}
+[data-theme="light"] nav{background:rgba(238,244,255,.88);}
+.n-brand{display:flex;align-items:center;gap:10px}
+.n-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--teal),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;box-shadow:0 4px 14px rgba(0,229,200,.25);
+}
+.n-name{
+  font-size:1.1rem;font-weight:800;color:var(--white);
+  letter-spacing:-.3px;
+}
+.n-name span{color:var(--teal)}
+.n-center{display:flex;align-items:center;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.n-stat{
+  display:flex;align-items:center;gap:6px;
+  font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:700;
+  color:var(--sub);background:var(--bg3);
+  border:1px solid var(--rim);padding:5px 12px;border-radius:100px;
+}
+.n-stat.live{color:var(--teal);border-color:rgba(0,229,200,.25);background:rgba(0,229,200,.06);}
+.n-stat .dot{width:5px;height:5px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.7)}}
+.n-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.theme-btn{
+  width:42px;height:24px;background:var(--bg4);
+  border:1px solid var(--rim);border-radius:12px;
+  cursor:pointer;position:relative;transition:all .3s;flex-shrink:0;
+}
+.theme-btn::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--teal);transition:transform .3s;
+}
+[data-theme="light"] .theme-btn::after{transform:translateX(18px);}
+.theme-ico{position:absolute;top:50%;transform:translateY(-50%);font-size:.7rem}
+.theme-ico.m{left:5px}.theme-ico.s{right:5px}
+
+/* ── LAYOUT ──────────────────────────────────────────────────────────── */
+.app{
+  display:grid;
+  grid-template-columns:320px 1fr 280px;
+  grid-template-rows:62px 1fr;
+  height:100vh;
+  position:relative;z-index:1;
+}
+.sidebar-left{
+  grid-column:1;grid-row:2;
+  background:var(--bg2);border-right:1px solid var(--rim);
+  overflow-y:auto;padding:16px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.main-panel{
+  grid-column:2;grid-row:2;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar-right{
+  grid-column:3;grid-row:2;
+  background:var(--bg2);border-left:1px solid var(--rim);
+  overflow-y:auto;padding:16px;
+  display:flex;flex-direction:column;gap:12px;
+}
+
+/* ── CARDS ──────────────────────────────────────────────────────────── */
+.card{
+  background:var(--bg3);border:1px solid var(--rim);
+  border-radius:12px;overflow:hidden;
+  transition:border-color .2s;
+}
+.card:hover{border-color:var(--rim2);}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;border-bottom:1px solid var(--rim);
+}
+.card-title{
+  font-size:.72rem;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--sub);
+  display:flex;align-items:center;gap:7px;
+}
+.card-ico{font-size:.9rem}
+.card-body{padding:14px}
+
+/* ── API BAR ──────────────────────────────────────────────────────────── */
+.api-card .card-body{display:flex;flex-direction:column;gap:8px}
+#api-url{
+  width:100%;background:var(--bg4);border:1px solid var(--rim2);
+  border-radius:7px;padding:8px 11px;
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--white);
+  outline:none;transition:border-color .2s;
+}
+#api-url:focus{border-color:var(--teal);}
+.api-row{display:flex;gap:6px}
+.api-test{
+  flex:1;font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:700;
+  padding:7px 10px;background:linear-gradient(135deg,var(--teal),var(--blue));
+  color:#000;border:none;border-radius:7px;cursor:pointer;transition:opacity .2s;
+}
+.api-test:hover{opacity:.85}
+#api-status{
+  font-family:'JetBrains Mono',monospace;font-size:.62rem;
+  padding:5px 9px;border-radius:5px;display:none;line-height:1.4;
+}
+#api-status.ok  {background:rgba(0,221,136,.08);border:1px solid rgba(0,221,136,.25);color:var(--green);}
+#api-status.fail{background:rgba(255,51,85,.08); border:1px solid rgba(255,51,85,.25); color:var(--rose);}
+
+/* ── UPLOAD ZONE ──────────────────────────────────────────────────────────── */
+.upload-card .card-body{padding:0}
+.upzone{
+  border:2px dashed var(--rim2);border-radius:8px;margin:10px;
+  padding:20px 14px;text-align:center;cursor:pointer;
+  transition:all .3s;display:flex;flex-direction:column;
+  align-items:center;gap:8px;
+}
+.upzone:hover,.upzone.drag{border-color:var(--teal);background:rgba(0,229,200,.03);}
+.up-ico-wrap{
+  width:44px;height:44px;border-radius:10px;
+  background:linear-gradient(135deg,rgba(0,229,200,.1),rgba(30,144,255,.1));
+  border:1px solid rgba(0,229,200,.2);
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  transition:transform .3s;
+}
+.upzone:hover .up-ico-wrap{transform:scale(1.1) rotate(-5deg);}
+.up-title{font-size:.82rem;font-weight:600;color:var(--white);}
+.up-sub  {font-size:.7rem;font-weight:300;color:var(--fog);line-height:1.5;}
+.up-btn{
+  font-size:.72rem;font-weight:600;padding:7px 18px;
+  background:linear-gradient(135deg,var(--teal),var(--blue));
+  color:#000;border:none;border-radius:7px;cursor:pointer;transition:all .2s;
+  box-shadow:0 3px 12px rgba(0,229,200,.2);
+}
+.up-btn:hover{transform:translateY(-2px);box-shadow:0 5px 18px rgba(0,229,200,.3);}
+#prev-thumb{display:none;width:calc(100% - 20px);margin:0 10px 10px;border-radius:8px;border:1px solid var(--rim);object-fit:contain;max-height:140px;}
+
+/* Mode tabs */
+.mode-tabs{display:flex;border-bottom:1px solid var(--rim);}
+.mtab{
+  flex:1;font-size:.7rem;font-weight:600;letter-spacing:.5px;
+  padding:9px 6px;background:none;border:none;
+  color:var(--fog);cursor:pointer;transition:all .2s;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+}
+.mtab.act{color:var(--teal);border-bottom-color:var(--teal);}
+
+/* Webcam */
+#webcam-panel{display:none;padding:10px;flex-direction:column;gap:8px;}
+#webcam-panel.show{display:flex;}
+#webcam-video{width:100%;border-radius:8px;border:1px solid var(--rim);background:#000;}
+.cam-btns{display:flex;gap:6px;}
+.cam-btn{
+  flex:1;font-size:.7rem;font-weight:600;padding:7px 8px;
+  border-radius:7px;border:none;cursor:pointer;transition:all .2s;
+}
+.cam-start{background:linear-gradient(135deg,var(--teal),var(--blue));color:#000;}
+.cam-capture{background:var(--bg4);border:1px solid var(--rim2);color:var(--silver);}
+.cam-stop{background:rgba(255,51,85,.12);border:1px solid rgba(255,51,85,.3);color:var(--rose);}
+
+/* Analyze button */
+.analyze-btn{
+  width:100%;font-size:.82rem;font-weight:700;letter-spacing:.5px;
+  padding:11px;background:linear-gradient(135deg,var(--teal),var(--blue));
+  color:#000;border:none;border-radius:9px;cursor:pointer;
+  transition:all .25s;box-shadow:0 4px 18px rgba(0,229,200,.22);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.analyze-btn:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(0,229,200,.35);}
+.analyze-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* ── MAIN CANVAS PANEL ──────────────────────────────────────────────────────────── */
+.canvas-wrap{
+  flex:1;position:relative;background:#000;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+#result-canvas{
+  max-width:100%;max-height:100%;
+  object-fit:contain;display:none;
+}
+.canvas-placeholder{
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  color:var(--dim);text-align:center;padding:40px;
+}
+.cp-icon{font-size:3.5rem;opacity:.4;}
+.cp-text{font-size:.85rem;font-weight:300;line-height:1.7;max-width:360px;}
+
+/* Overlays */
+.badge-overlay{
+  position:absolute;top:14px;left:14px;right:14px;
+  display:flex;align-items:flex-start;justify-content:space-between;
+  pointer-events:none;gap:10px;flex-wrap:wrap;
+}
+.ov-badge{
+  font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:700;
+  padding:5px 11px;border-radius:100px;letter-spacing:.5px;
+  backdrop-filter:blur(8px);
+}
+.ov-b-teal  {background:rgba(0,229,200,.15);border:1px solid rgba(0,229,200,.35);color:var(--teal);}
+.ov-b-rose  {background:rgba(255,51,85,.2); border:1px solid rgba(255,51,85,.5); color:var(--rose);animation:fire-pulse 1s infinite;}
+.ov-b-amber {background:rgba(255,170,0,.15);border:1px solid rgba(255,170,0,.35);color:var(--amber);}
+@keyframes fire-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,51,85,.4)}50%{box-shadow:0 0 0 6px rgba(255,51,85,0)}}
+
+.speed-badge{
+  position:absolute;bottom:14px;right:14px;
+  font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;
+  color:var(--sub);background:rgba(6,10,15,.7);border:1px solid var(--rim);
+  padding:4px 10px;border-radius:100px;backdrop-filter:blur(8px);
+}
+
+/* Scene description bar */
+.scene-bar{
+  background:var(--bg3);border-top:1px solid var(--rim);
+  padding:10px 16px;
+  font-size:.8rem;font-weight:300;color:var(--cloud);line-height:1.5;
+  min-height:44px;display:flex;align-items:center;gap:10px;
+}
+.scene-label{
+  font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;
+  color:var(--teal);letter-spacing:1.5px;white-space:nowrap;
+}
+
+/* ── RIGHT SIDEBAR ──────────────────────────────────────────────────────────── */
+/* Alerts */
+.alert-list{display:flex;flex-direction:column;gap:6px;}
+.alert-item{
+  border-radius:8px;padding:9px 11px;
+  font-size:.75rem;font-weight:400;line-height:1.5;
+}
+.alert-fire{background:rgba(255,51,85,.1);border:1px solid rgba(255,51,85,.3);color:var(--rose);}
+.alert-danger{background:rgba(255,170,0,.1);border:1px solid rgba(255,170,0,.3);color:var(--amber);}
+.alert-gesture{background:rgba(0,229,200,.08);border:1px solid rgba(0,229,200,.2);color:var(--teal);}
+.alert-info{background:var(--bg4);border:1px solid var(--rim);color:var(--silver);}
+.no-alerts{font-size:.74rem;color:var(--dim);text-align:center;padding:14px 0;font-style:italic;}
+
+/* Detections list */
+.det-list{display:flex;flex-direction:column;gap:5px;}
+.det-item{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg4);border:1px solid var(--rim);
+  border-radius:7px;padding:7px 10px;
+}
+.det-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.det-label{font-size:.74rem;font-weight:500;color:var(--white);flex:1;}
+.det-conf{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--teal);}
+.det-dist{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--sub);}
+
+/* Fusion context */
+.fusion-box{
+  background:linear-gradient(135deg,rgba(0,229,200,.04),rgba(30,144,255,.04));
+  border:1px solid rgba(0,229,200,.15);border-radius:8px;
+  padding:11px 12px;font-size:.77rem;font-weight:300;
+  line-height:1.7;color:var(--cloud);
+}
+.fusion-empty{font-size:.74rem;color:var(--dim);text-align:center;padding:10px 0;font-style:italic;}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;}
+.stat-chip{
+  background:var(--bg4);border:1px solid var(--rim);
+  border-radius:8px;padding:9px 10px;text-align:center;
+}
+.sc-val{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--teal);line-height:1;}
+.sc-lbl{font-size:.6rem;font-weight:500;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);margin-top:3px;}
+
+/* Gesture badge */
+.gesture-display{
+  background:var(--bg4);border:1px solid var(--rim);
+  border-radius:9px;padding:14px;text-align:center;
+}
+.gesture-emoji{font-size:2.2rem;line-height:1;margin-bottom:5px;}
+.gesture-name{font-size:.8rem;font-weight:600;color:var(--white);}
+.gesture-action{
+  font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:700;
+  color:var(--teal);margin-top:4px;letter-spacing:1px;
+}
+.gesture-empty{font-size:.74rem;color:var(--dim);text-align:center;padding:10px 0;font-style:italic;}
+
+/* Voice toggle */
+.voice-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.voice-label{font-size:.74rem;color:var(--silver);}
+.voice-toggle{
+  width:40px;height:22px;background:var(--rim2);
+  border-radius:11px;cursor:pointer;position:relative;transition:background .3s;border:none;
+}
+.voice-toggle.on{background:var(--teal);}
+.voice-toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;background:#fff;
+  transition:transform .3s;
+}
+.voice-toggle.on::after{transform:translateX(18px);}
+
+/* ── SPINNER OVERLAY ──────────────────────────────────────────────────────────── */
+.spin-overlay{
+  display:none;position:absolute;inset:0;
+  background:rgba(6,10,15,.85);backdrop-filter:blur(4px);
+  flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  z-index:10;
+}
+.spin-overlay.show{display:flex;}
+.spinner{
+  width:48px;height:48px;border:3px solid var(--rim);
+  border-top-color:var(--teal);border-radius:50%;animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-msg{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--sub);letter-spacing:2px;}
+.spin-steps{display:flex;flex-direction:column;gap:5px;}
+.sstep{display:flex;align-items:center;gap:8px;font-size:.7rem;color:var(--dim);}
+.sstep.on  {color:var(--teal);}
+.sstep.done{color:var(--green);}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex-shrink:0;}
+.sstep.on  .sdot{background:var(--teal);animation:pulse 1s infinite;}
+.sstep.done .sdot{background:var(--green);}
+
+/* ── RESPONSIVE ──────────────────────────────────────────────────────────── */
+@media(max-width:1100px){
+  .app{grid-template-columns:280px 1fr 260px;}
+}
+@media(max-width:860px){
+  .app{
+    grid-template-columns:1fr;
+    grid-template-rows:62px auto 1fr auto;
+    height:auto;
+  }
+  .sidebar-left{grid-column:1;grid-row:2;border-right:none;border-bottom:1px solid var(--rim);}
+  .main-panel  {grid-column:1;grid-row:3;}
+  .sidebar-right{grid-column:1;grid-row:4;border-left:none;border-top:1px solid var(--rim);}
+  .canvas-wrap{min-height:300px;}
+  .n-center{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="n-brand">
+    <div class="n-icon">👁️</div>
+    <div class="n-name">Smart<span>Vision</span></div>
+  </div>
+  <div class="n-center">
+    <div class="n-stat live"><div class="dot"></div>LIVE SYSTEM</div>
+    <div class="n-stat" id="nav-fps">⚡ YOLOv8n</div>
+    <div class="n-stat" id="nav-objects">📦 Objects: 0</div>
+    <div class="n-stat" id="nav-faces">👤 Faces: 0</div>
+    <div class="n-stat" id="nav-gestures">🖐 Gestures: 0</div>
+    <div class="n-stat" id="nav-fire" style="display:none;color:var(--rose);border-color:rgba(255,51,85,.3);background:rgba(255,51,85,.08)">🔥 FIRE!</div>
+  </div>
+  <div class="n-right">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <span class="theme-ico m">🌙</span>
+      <span class="theme-ico s">☀️</span>
+    </button>
+  </div>
+</nav>
+
+<!-- APP GRID -->
+<div class="app">
+
+  <!-- ── LEFT SIDEBAR ── -->
+  <div class="sidebar-left">
+
+    <!-- API Connection -->
+    <div class="card api-card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-ico">🔌</span>API Endpoint</div>
+      </div>
+      <div class="card-body">
+        <input type="text" id="api-url" value="https://smartvision-backend-bix9.onrender.com" placeholder="https://your-backend.onrender.com">
+        <div class="api-row">
+          <button class="api-test" onclick="testAPI()">Test Connection</button>
+        </div>
+        <div id="api-status"></div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="card upload-card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-ico">📥</span>Input Source</div>
+      </div>
+      <div class="mode-tabs">
+        <button class="mtab act" onclick="switchMode('upload',this)">📁 Upload</button>
+        <button class="mtab" onclick="switchMode('webcam',this)">📷 Webcam</button>
+      </div>
+
+      <!-- Upload mode -->
+      <div id="upload-panel">
+        <div class="upzone" id="upzone"
+             onclick="document.getElementById('finput').click()"
+             ondrop="onDrop(event)" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)">
+          <div class="up-ico-wrap">📸</div>
+          <div class="up-title">Drop image here</div>
+          <div class="up-sub">JPG · PNG · WEBP · BMP</div>
+          <button class="up-btn" onclick="event.stopPropagation();document.getElementById('finput').click()">Browse Files</button>
+        </div>
+        <img id="prev-thumb" alt="preview">
+        <input type="file" id="finput" accept="image/*" style="display:none" onchange="onFile(event)">
+      </div>
+
+      <!-- Webcam mode -->
+      <div id="webcam-panel">
+        <video id="webcam-video" autoplay muted playsinline></video>
+        <canvas id="webcam-canvas" style="display:none"></canvas>
+        <div class="cam-btns">
+          <button class="cam-btn cam-start"   onclick="startWebcam()">▶ Start</button>
+          <button class="cam-btn cam-capture" onclick="captureFrame()">📸 Capture</button>
+          <button class="cam-btn cam-stop"    onclick="stopWebcam()">■ Stop</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analyze -->
+    <button class="analyze-btn" id="analyze-btn" onclick="runAnalysis()" disabled>
+      ⚡ Analyze Scene
+    </button>
+
+    <!-- Voice -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-ico">🔊</span>Voice Output</div>
+      </div>
+      <div class="card-body">
+        <div class="voice-row">
+          <span class="voice-label">Speak detections aloud</span>
+          <button class="voice-toggle" id="voice-toggle" onclick="toggleVoice()"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-ico">📊</span>Session Stats</div>
+      </div>
+      <div class="card-body">
+        <div class="stats-row">
+          <div class="stat-chip"><div class="sc-val" id="stat-analyzed">0</div><div class="sc-lbl">Analyzed</div></div>
+          <div class="stat-chip"><div class="sc-val" id="stat-objects">0</div><div class="sc-lbl">Objects</div></div>
+          <div class="stat-chip"><div class="sc-val" id="stat-faces">0</div><div class="sc-lbl">Faces</div></div>
+          <div class="stat-chip"><div class="sc-val" id="stat-fires">0</div><div class="sc-lbl">Fire Events</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Models info -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-ico">🤖</span>Active Models</div>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:5px;">
+        <div class="det-item"><div class="det-dot" style="background:var(--teal)"></div><div class="det-label" style="font-size:.71rem">YOLOv8n</div><div class="det-conf">Objects</div></div>
+        <div class="det-item"><div class="det-dot" style="background:var(--blue)"></div><div class="det-label" style="font-size:.71rem">MediaPipe Hands</div><div class="det-conf">Gestures</div></div>
+        <div class="det-item"><div class="det-dot" style="background:var(--amber)"></div><div class="det-label" style="font-size:.71rem">OpenCV Haar</div><div class="det-conf">Faces</div></div>
+        <div class="det-item"><div class="det-dot" style="background:var(--rose)"></div><div class="det-label" style="font-size:.71rem">HSV Segmentation</div><div class="det-conf">Fire</div></div>
+        <div class="det-item"><div class="det-dot" style="background:var(--purple)"></div><div class="det-label" style="font-size:.71rem">BBox Focal Length</div><div class="det-conf">Distance</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── MAIN PANEL ── -->
+  <div class="main-panel">
+    <div class="canvas-wrap" id="canvas-wrap">
+
+      <!-- Placeholder -->
+      <div class="canvas-placeholder" id="placeholder">
+        <div class="cp-icon">🧿</div>
+        <div class="cp-text">Upload an image or start the webcam<br>to begin real-time multi-modal analysis.<br><br>
+          <span style="font-size:.72rem;color:var(--dim)">Object · Face · Gesture · Fire · Distance</span>
+        </div>
+      </div>
+
+      <!-- Result image -->
+      <img id="result-canvas" alt="Detection result">
+
+      <!-- Overlays -->
+      <div class="badge-overlay" id="badge-overlay" style="display:none">
+        <div id="ov-left" style="display:flex;flex-direction:column;gap:5px"></div>
+        <div id="ov-right" style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"></div>
+      </div>
+      <div class="speed-badge" id="speed-badge" style="display:none"></div>
+
+      <!-- Spinner -->
+      <div class="spin-overlay" id="spin-overlay">
+        <div class="spinner"></div>
+        <div class="spin-msg" id="spin-msg">ANALYZING</div>
+        <div class="spin-steps">
+          <div class="sstep" id="sp1"><div class="sdot"></div>Running YOLOv8n</div>
+          <div class="sstep" id="sp2"><div class="sdot"></div>Face detection</div>
+          <div class="sstep" id="sp3"><div class="sdot"></div>Gesture recognition</div>
+          <div class="sstep" id="sp4"><div class="sdot"></div>Fire detection</div>
+          <div class="sstep" id="sp5"><div class="sdot"></div>Multi-modal fusion</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Scene description bar -->
+    <div class="scene-bar">
+      <span class="scene-label">SCENE</span>
+      <span id="scene-text">Upload an image to see AI scene description.</span>
+    </div>
+  </div>
+
+  <!-- ── RIGHT SIDEBAR ── -->
+  <div class="sidebar-right">
+
+    <!-- Alerts -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-ico">🚨</span>Alerts</div>
+        <span id="alert-count" style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--sub)">0</span>
+      </div>
+      <div class="card-body">
+        <div class="alert-list" id="alert-list">
+          <div class="no-alerts">No alerts — system nominal</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gesture -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-ico">🖐️</span>Gesture Control</div>
+      </div>
+      <div class="card-body">
+        <div id="gesture-display">
+          <div class="gesture-empty">No gesture detected</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fusion Context -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-ico">🧠</span>AI Fusion Context</div>
+      </div>
+      <div class="card-body">
+        <div id="fusion-display">
+          <div class="fusion-empty">Awaiting multi-modal input...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Objects -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-ico">📦</span>Detected Objects</div>
+        <span id="obj-count" style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--sub)">0</span>
+      </div>
+      <div class="card-body">
+        <div class="det-list" id="obj-list">
+          <div style="font-size:.74rem;color:var(--dim);text-align:center;padding:10px 0;font-style:italic">No objects detected</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Faces -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-ico">👤</span>Face Detection</div>
+        <span id="face-count" style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--sub)">0</span>
+      </div>
+      <div class="card-body">
+        <div class="det-list" id="face-list">
+          <div style="font-size:.74rem;color:var(--dim);text-align:center;padding:10px 0;font-style:italic">No faces detected</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── THEME ─────────────────────────────────────────────────────────────────
+function toggleTheme(){
+  const h=document.documentElement;
+  h.setAttribute('data-theme',h.getAttribute('data-theme')==='dark'?'light':'dark');
+  localStorage.setItem('sv-theme',h.getAttribute('data-theme'));
+}
+(()=>{const t=localStorage.getItem('sv-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let currentFile = null;
+let webcamStream = null;
+let voiceOn = false;
+let sessionStats = {analyzed:0, objects:0, faces:0, fires:0};
+let animTimer = null;
+
+function apiBase(){return(document.getElementById('api-url').value||'https://smartvision-backend-bix9.onrender.com').replace(/\/$/,'');}
+
+// ── API TEST ───────────────────────────────────────────────────────────────
+async function testAPI(){
+  const el=document.getElementById('api-status');
+  el.style.display='none';
+  try{
+    const r=await fetch(apiBase()+'/health',{signal:AbortSignal.timeout(6000)});
+    const d=await r.json();
+    el.className='ok';el.style.display='block';
+    el.textContent=`✓ Connected · YOLO:${d.yolo_loaded?'✓':'✗'} MediaPipe:${d.mediapipe?'✓':'✗'} Face:${d.face_cascade?'✓':'✗'}`;
+  }catch(e){
+    el.className='fail';el.style.display='block';
+    el.textContent='✗ Cannot reach backend. Deploy on Render first.';
+  }
+}
+
+// ── MODE SWITCH ────────────────────────────────────────────────────────────
+function switchMode(mode,btn){
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');
+  document.getElementById('upload-panel').style.display = mode==='upload'?'block':'none';
+  const wp=document.getElementById('webcam-panel');
+  wp.style.display=mode==='webcam'?'flex':'none';
+  wp.classList.toggle('show',mode==='webcam');
+  if(mode!=='webcam') stopWebcam();
+}
+
+// ── FILE UPLOAD ────────────────────────────────────────────────────────────
+function onFile(e){if(e.target.files[0]) loadFile(e.target.files[0]);}
+function onDrop(e){
+  e.preventDefault();document.getElementById('upzone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type.startsWith('image/')) loadFile(f);
+}
+function onDragOver(e){e.preventDefault();document.getElementById('upzone').classList.add('drag');}
+function onDragLeave(){document.getElementById('upzone').classList.remove('drag');}
+
+function loadFile(file){
+  currentFile=file;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const thumb=document.getElementById('prev-thumb');
+    thumb.src=ev.target.result;thumb.style.display='block';
+    document.getElementById('analyze-btn').disabled=false;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── WEBCAM ─────────────────────────────────────────────────────────────────
+async function startWebcam(){
+  try{
+    webcamStream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});
+    document.getElementById('webcam-video').srcObject=webcamStream;
+    document.getElementById('analyze-btn').disabled=false;
+  }catch(e){
+    alert('Webcam access denied or not available: '+e.message);
+  }
+}
+function stopWebcam(){
+  if(webcamStream){webcamStream.getTracks().forEach(t=>t.stop());webcamStream=null;}
+  const v=document.getElementById('webcam-video');
+  v.srcObject=null;currentFile=null;
+  document.getElementById('analyze-btn').disabled=true;
+}
+function captureFrame(){
+  const video=document.getElementById('webcam-video');
+  const canvas=document.getElementById('webcam-canvas');
+  if(!video.srcObject){alert('Start webcam first!');return;}
+  canvas.width=video.videoWidth||640;
+  canvas.height=video.videoHeight||480;
+  canvas.getContext('2d').drawImage(video,0,0);
+  canvas.toBlob(blob=>{
+    currentFile=new File([blob],'webcam.jpg',{type:'image/jpeg'});
+    const thumb=document.getElementById('prev-thumb');
+    thumb.src=URL.createObjectURL(blob);thumb.style.display='block';
+    document.getElementById('analyze-btn').disabled=false;
+  },'image/jpeg',0.92);
+}
+
+// ── SPINNER ────────────────────────────────────────────────────────────────
+const SP_IDS=['sp1','sp2','sp3','sp4','sp5'];
+const SP_MSGS=['RUNNING YOLOV8N...','FACE DETECTION...','GESTURE RECOGNITION...','FIRE DETECTION...','MULTI-MODAL FUSION...'];
+function showSpinner(){
+  document.getElementById('spin-overlay').classList.add('show');
+  SP_IDS.forEach(id=>{const el=document.getElementById(id);el.classList.remove('on','done');});
+  let i=0;
+  if(animTimer) clearInterval(animTimer);
+  animTimer=setInterval(()=>{
+    if(i>0){document.getElementById(SP_IDS[i-1]).classList.remove('on');document.getElementById(SP_IDS[i-1]).classList.add('done');}
+    if(i<SP_IDS.length){document.getElementById(SP_IDS[i]).classList.add('on');document.getElementById('spin-msg').textContent=SP_MSGS[i];i++;}
+  },450);
+}
+function hideSpinner(){
+  if(animTimer) clearInterval(animTimer);
+  SP_IDS.forEach(id=>{document.getElementById(id).classList.remove('on');document.getElementById(id).classList.add('done');});
+  document.getElementById('spin-overlay').classList.remove('show');
+}
+
+// ── ANALYSIS ──────────────────────────────────────────────────────────────
+async function runAnalysis(){
+  if(!currentFile) return;
+  document.getElementById('analyze-btn').disabled=true;
+  showSpinner();
+  try{
+    const fd=new FormData(); fd.append('file',currentFile);
+    const res=await fetch(apiBase()+'/analyze',{method:'POST',body:fd});
+    if(!res.ok){const e=await res.json();throw new Error(e.detail||'Server error '+res.status);}
+    const data=await res.json();
+    hideSpinner();
+    document.getElementById('analyze-btn').disabled=false;
+    renderResults(data);
+  }catch(e){
+    hideSpinner();
+    document.getElementById('analyze-btn').disabled=false;
+    const el=document.getElementById('api-status');
+    el.className='fail';el.style.display='block';
+    el.textContent='✗ '+e.message+' — Check API endpoint and backend status.';
+  }
+}
+
+// ── RENDER RESULTS ─────────────────────────────────────────────────────────
+function renderResults(d){
+  // Annotated image
+  const img=document.getElementById('result-canvas');
+  img.src='data:image/jpeg;base64,'+d.annotated_image;
+  img.style.display='block';
+  document.getElementById('placeholder').style.display='none';
+
+  // Overlays
+  const ovLeft=document.getElementById('ov-left');
+  const ovRight=document.getElementById('ov-right');
+  const bo=document.getElementById('badge-overlay');
+  bo.style.display='flex';
+  ovLeft.innerHTML='';ovRight.innerHTML='';
+  if(d.fires&&d.fires.length>0){
+    ovLeft.innerHTML+=`<div class="ov-badge ov-b-rose">🔥 FIRE DETECTED</div>`;
+  }
+  if(d.counts){
+    if(d.counts.objects>0) ovLeft.innerHTML+=`<div class="ov-badge ov-b-teal">📦 ${d.counts.objects} Objects</div>`;
+    if(d.counts.faces>0)   ovLeft.innerHTML+=`<div class="ov-badge ov-b-amber">👤 ${d.counts.faces} Face(s)</div>`;
+  }
+  if(d.gestures&&d.gestures.length>0){
+    ovRight.innerHTML+=`<div class="ov-badge ov-b-teal">${d.gestures[0].gesture}</div>`;
+  }
+
+  // Speed badge
+  const sb=document.getElementById('speed-badge');
+  sb.style.display='block';
+  sb.textContent=`⚡ ${d.inference_ms}ms`;
+
+  // Scene description
+  document.getElementById('scene-text').textContent=d.scene_description||'Scene analyzed.';
+
+  // Nav stats
+  document.getElementById('nav-objects').textContent=`📦 Objects: ${d.counts?.objects||0}`;
+  document.getElementById('nav-faces').textContent=`👤 Faces: ${d.counts?.faces||0}`;
+  document.getElementById('nav-gestures').textContent=`🖐 Gestures: ${d.counts?.gestures||0}`;
+  const nf=document.getElementById('nav-fire');
+  nf.style.display=(d.fires&&d.fires.length>0)?'flex':'none';
+  document.getElementById('nav-fps').textContent=`⚡ ${d.inference_ms}ms`;
+
+  // Alerts
+  renderAlerts(d.alerts||[]);
+
+  // Gestures
+  renderGestures(d.gestures||[]);
+
+  // Fusion
+  renderFusion(d.fusion_context||[]);
+
+  // Objects
+  renderObjects(d.objects||[]);
+
+  // Faces
+  renderFaces(d.faces||[]);
+
+  // Session stats
+  sessionStats.analyzed++;
+  sessionStats.objects  += d.counts?.objects||0;
+  sessionStats.faces    += d.counts?.faces||0;
+  sessionStats.fires    += d.fires?.length||0;
+  document.getElementById('stat-analyzed').textContent=sessionStats.analyzed;
+  document.getElementById('stat-objects').textContent=sessionStats.objects;
+  document.getElementById('stat-faces').textContent=sessionStats.faces;
+  document.getElementById('stat-fires').textContent=sessionStats.fires;
+
+  // Voice
+  if(voiceOn && d.scene_description) speak(d.scene_description);
+  if(voiceOn && d.fires?.length>0) speak('Warning! Fire detected!');
+  if(voiceOn && d.gestures?.length>0 && d.gestures[0].action!=='NO ACTION')
+    speak('Gesture command: '+d.gestures[0].action.replace(/_/g,' ').toLowerCase());
+}
+
+function renderAlerts(alerts){
+  const list=document.getElementById('alert-list');
+  document.getElementById('alert-count').textContent=alerts.length;
+  if(!alerts.length){list.innerHTML='<div class="no-alerts">No alerts — system nominal</div>';return;}
+  list.innerHTML=alerts.map(a=>{
+    const cls=a.type==='FIRE'?'alert-fire':a.type==='DANGER'?'alert-danger':a.type==='GESTURE'?'alert-gesture':'alert-info';
+    return `<div class="alert-item ${cls}">${a.message}</div>`;
+  }).join('');
+}
+
+function renderGestures(gestures){
+  const d=document.getElementById('gesture-display');
+  if(!gestures.length){d.innerHTML='<div class="gesture-empty">No gesture detected</div>';return;}
+  d.innerHTML=gestures.map(g=>`
+    <div class="gesture-display" style="margin-bottom:6px">
+      <div class="gesture-emoji">${g.gesture.split(' ')[0]}</div>
+      <div class="gesture-name">${g.gesture}</div>
+      <div class="gesture-action">${g.action}</div>
+      <div style="font-size:.62rem;color:var(--fog);margin-top:3px">${g.hand} hand</div>
+    </div>`).join('');
+}
+
+function renderFusion(contexts){
+  const d=document.getElementById('fusion-display');
+  if(!contexts.length){d.innerHTML='<div class="fusion-empty">Awaiting multi-modal input...</div>';return;}
+  d.innerHTML=contexts.map(c=>`<div class="fusion-box">${c}</div>`).join('');
+}
+
+const OBJ_COLORS={person:'#1e90ff',car:'#00e5c8',bottle:'#9966ff',cup:'#ffaa00',phone:'#ff6622','cell phone':'#ff6622',laptop:'#00dd88',book:'#ff3355',fire:'#ff3355'};
+function objColor(label){return OBJ_COLORS[label.toLowerCase()]||'#00e5c8';}
+
+function renderObjects(objects){
+  const list=document.getElementById('obj-list');
+  document.getElementById('obj-count').textContent=objects.length;
+  if(!objects.length){list.innerHTML='<div style="font-size:.74rem;color:var(--dim);text-align:center;padding:10px 0;font-style:italic">No objects detected</div>';return;}
+  list.innerHTML=objects.slice(0,8).map(o=>`
+    <div class="det-item">
+      <div class="det-dot" style="background:${objColor(o.label)}"></div>
+      <div class="det-label">${o.label}</div>
+      <div class="det-conf">${Math.round(o.confidence*100)}%</div>
+      ${o.distance_m>0?`<div class="det-dist">${o.distance_m}m</div>`:''}
+    </div>`).join('');
+}
+
+function renderFaces(faces){
+  const list=document.getElementById('face-list');
+  document.getElementById('face-count').textContent=faces.length;
+  if(!faces.length){list.innerHTML='<div style="font-size:.74rem;color:var(--dim);text-align:center;padding:10px 0;font-style:italic">No faces detected</div>';return;}
+  list.innerHTML=faces.map((f,i)=>`
+    <div class="det-item">
+      <div class="det-dot" style="background:var(--amber)"></div>
+      <div class="det-label">Person ${i+1}</div>
+      <div class="det-conf">${Math.round(f.confidence*100)}%</div>
+      ${f.distance_m>0?`<div class="det-dist">${f.distance_m}m</div>`:''}
+    </div>`).join('');
+}
+
+// ── VOICE ──────────────────────────────────────────────────────────────────
+function toggleVoice(){
+  voiceOn=!voiceOn;
+  const btn=document.getElementById('voice-toggle');
+  btn.classList.toggle('on',voiceOn);
+  if(voiceOn) speak('Voice output enabled');
+}
+function speak(text){
+  if(!voiceOn||!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utt=new SpeechSynthesisUtterance(text);
+  utt.rate=1.1;utt.pitch=1;
+  window.speechSynthesis.speak(utt);
+}
+</script>
+</body>
+</html>
